@@ -1,0 +1,8 @@
+# build output
+node_modules/
+dist/
+*.vsix
+
+# local
+.DS_Store
+.claude/settings.local.json

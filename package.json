@@ -1,0 +1,328 @@
+{
+  "name": "just-work",
+  "displayName": "Just work",
+  "description": "Stop tracking time. Records agent sessions, editing, meetings and calls in VS Code, splits the day across your tasks with your coding agent and pushes approved hours once a day. Reference stack: Claude Code, GitLab, Google Calendar, Everhour — each one swappable.",
+  "version": "2.0.0",
+  "publisher": "adampagac",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adampagac/just-work.git"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "worklog.setup",
+        "title": "Just work: Set up"
+      },
+      {
+        "command": "worklog.menu",
+        "title": "Just work: Menu"
+      },
+      {
+        "command": "worklog.startNow",
+        "title": "Just work: Start timer now (choose the task later)"
+      },
+      {
+        "command": "worklog.start",
+        "title": "Just work: Start timer / switch task"
+      },
+      {
+        "command": "worklog.pause",
+        "title": "Just work: Pause"
+      },
+      {
+        "command": "worklog.resume",
+        "title": "Just work: Resume"
+      },
+      {
+        "command": "worklog.stop",
+        "title": "Just work: Stop"
+      },
+      {
+        "command": "worklog.addManual",
+        "title": "Just work: Enter time"
+      },
+      {
+        "command": "worklog.addPrep",
+        "title": "Just work: Add meeting preparation (outside VS Code)"
+      },
+      {
+        "command": "worklog.showTimeline",
+        "title": "Just work: Show timeline"
+      },
+      {
+        "command": "worklog.refreshIssues",
+        "title": "Just work: Reload issues from GitLab"
+      },
+      {
+        "command": "worklog.closeDay",
+        "title": "Just work: Close the day"
+      },
+      {
+        "command": "worklog.setTimesheetKey",
+        "title": "Just work: Set Everhour API key"
+      },
+      {
+        "command": "worklog.skipDay",
+        "title": "Just work: Mark a day as not a work day"
+      },
+      {
+        "command": "worklog.help",
+        "title": "Just work: Help"
+      },
+      {
+        "command": "worklog.setTrackerToken",
+        "title": "Just work: Set GitLab token"
+      },
+      {
+        "command": "worklog.checkSetup",
+        "title": "Just work: Check setup"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "worklog.start",
+        "key": "ctrl+alt+w"
+      }
+    ],
+    "configuration": {
+      "title": "Just work",
+      "properties": {
+        "worklog.expectedHours": {
+          "type": "number",
+          "default": 8,
+          "description": "Hours you expect to work in a day. The Just work panel shows today's time against it. 0 = no target shown."
+        },
+        "worklog.claudePath": {
+          "type": "string",
+          "default": "claude",
+          "description": "Path to the Claude Code binary. Use an absolute path if VS Code does not see your shell PATH.",
+          "scope": "machine"
+        },
+        "worklog.claudeCwd": {
+          "type": "string",
+          "default": "",
+          "description": "Folder Claude runs in. Its MCP servers (worklog.mcp.calendarServer, worklog.mcp.issueServer) must point to your work accounts. Empty = first workspace folder.",
+          "scope": "machine"
+        },
+        "worklog.mcp.calendarServer": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Name of your **calendar** MCP server in the agent's MCP config. Empty = `google-calendar` (reference). Tools used: `list-calendars`, `list-events`."
+        },
+        "worklog.mcp.issueServer": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Name of your **issue-tracker** MCP server in the agent's MCP config. Empty = `gitlab-rest` (reference). Tools used: `my_issues`, `list_issues`, `get_issue`, `create_issue_note`."
+        },
+        "worklog.expectedCalendarAccount": {
+          "type": "string",
+          "default": "",
+          "description": "Calendar account nickname that must be seen by Claude (e.g. 'normal'). Empty = not checked."
+        },
+        "worklog.gitlabProjects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "GitLab project paths whose open issues are candidates (e.g. group/project)."
+        },
+        "worklog.fallbackIssues": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "required": [
+              "ref",
+              "purpose"
+            ],
+            "properties": {
+              "ref": {
+                "type": "string",
+                "description": "path#iid"
+              },
+              "purpose": {
+                "type": "string",
+                "description": "In your words: what belongs on this issue."
+              }
+            }
+          },
+          "description": "Issues used when no specific issue fits, each with what belongs on it (e.g. customer meetings, internal coordination, tooling improvement)."
+        },
+        "worklog.personalPathPatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Regexes on working directories that are personal work and never reported."
+        },
+        "worklog.calendars": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "primary"
+          ],
+          "description": "Calendars whose events count as meetings: ids or names as Google Calendar shows them, e.g. [\"primary\", \"Team calendar\"]. Free/busy-only and holiday calendars do not belong here."
+        },
+        "worklog.personalCalendarPatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "^Personal"
+          ],
+          "description": "Regexes on calendar event titles that are personal."
+        },
+        "worklog.idleMinutes": {
+          "type": "number",
+          "default": 5,
+          "description": "Minutes after your last input on this machine that the window or session in focus still counts (reading time). 5 = reading Claude's answers; lower it if you often leave the Mac with VS Code in front."
+        },
+        "worklog.claudeProjectsDir": {
+          "type": "string",
+          "default": "",
+          "description": "Claude Code transcripts folder. Empty = ~/.claude/projects.",
+          "scope": "machine"
+        },
+        "worklog.timerLocation": {
+          "type": "string",
+          "enum": [
+            "sidebar",
+            "statusBar",
+            "both"
+          ],
+          "default": "both",
+          "description": "Where the timer shows: the Just work sidebar view, the status bar, or both. Reload the window after changing."
+        },
+        "worklog.notifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a notification on every timer change (start, switch, pause, meeting)."
+        },
+        "worklog.systemNotifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "On macOS, also send a system notification when VS Code is not the focused app."
+        },
+        "worklog.autoStart.branch": {
+          "type": "boolean",
+          "default": true,
+          "description": "Offer to switch the timer when you check out a branch named after an issue (t-NNN or issue number)."
+        },
+        "worklog.autoStart.meeting": {
+          "type": "boolean",
+          "default": true,
+          "description": "Track a calendar meeting when it starts (Cancel = not attending)."
+        },
+        "worklog.autoStart.countdownSeconds": {
+          "type": "number",
+          "default": 10,
+          "description": "Seconds before an offered switch happens unless cancelled."
+        },
+        "worklog.gitlabUrl": {
+          "type": "string",
+          "default": "https://gitlab.com",
+          "description": "GitLab base URL for the task list refresh.",
+          "scope": "machine"
+        },
+        "worklog.gitlabTokenEnv": {
+          "type": "string",
+          "default": "GITLAB_TOKEN",
+          "description": "Environment variable read for the GitLab token when none is saved with 'Just work: Set GitLab token'.",
+          "scope": "machine"
+        },
+        "worklog.refreshMinutes": {
+          "type": "number",
+          "default": 10,
+          "description": "Minutes between automatic refreshes of meetings, tasks and merge requests (each on its own clock). Tasks and MRs feed the task picker and Close the day; ↻ on Today refreshes the calendar at once."
+        },
+        "worklog.splitModel": {
+          "type": "string",
+          "default": "opus",
+          "description": "Claude model for the day split (opus, sonnet, …). A larger model splits more accurately; small models may invent issue numbers."
+        },
+        "worklog.splitEffort": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "default": "low",
+          "description": "Reasoning effort for the day split: low is fastest, medium is a good balance, high rarely changes the result."
+        },
+        "worklog.fetchModel": {
+          "type": "string",
+          "default": "haiku",
+          "description": "Claude model for calendar loads (MCP). Haiku returned the same events as Opus at about 1/30 of the cost."
+        },
+        "worklog.retentionDays": {
+          "type": "number",
+          "default": 30,
+          "description": "Raw tracking data (days, calendar copies) older than this many days is deleted once a day. 0 = keep forever. Corrections, links and task caches are kept."
+        },
+        "worklog.promptMinutes": {
+          "type": "number",
+          "default": 3,
+          "description": "Minutes of writing time a typed Claude prompt stands for (counted before the prompt, never earlier than your previous prompt in that session). Time Claude works after your prompt counts only while VS Code has your focus."
+        },
+        "worklog.callDetection": {
+          "type": "boolean",
+          "default": true,
+          "description": "macOS: every 60 s check whether a Teams, Slack or browser call (e.g. Google Meet) is running (power assertions, ~10 ms, no permission). A call is paired with the calendar meeting it belongs to and keeps it counting past its end; a call without a meeting is offered for tracking and stops with the call."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "worklog",
+          "title": "Just work",
+          "icon": "media/watch.svg"
+        }
+      ]
+    },
+    "views": {
+      "worklog": [
+        {
+          "type": "webview",
+          "id": "worklog.view",
+          "name": "Timer"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "package": "npm run build && vsce package --no-dependencies",
+    "screenshots": "vitest run --config vitest.screenshots.config.ts",
+    "timer": "esbuild scripts/timer.ts --bundle --platform=node --outfile=dist/timer.js --log-level=warning && node dist/timer.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
