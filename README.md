@@ -1,5 +1,7 @@
 # Just work ✓
 
+[![CI](https://github.com/adampagac/just-work/actions/workflows/ci.yml/badge.svg)](https://github.com/adampagac/just-work/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/adampagac/just-work)](https://github.com/adampagac/just-work/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Stop tracking time. Just work.** A VS Code extension that records where your working time goes — agent sessions, editing, your own timer, meetings and calls — and once a day lets your coding agent split it across your tasks. You review and approve once; the hours go to your timesheet with a short progress comment on each task.
 
 Just work is a **reference implementation, not a product**. It is the setup one team uses every day. Your timesheet, issue tracker, calendar and agent are probably different: fork it, open it in your coding agent and let the agent rewire it. [AGENTS.md](AGENTS.md) is the guide for that.

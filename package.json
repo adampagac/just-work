@@ -6,6 +6,23 @@
   "publisher": "adampagac",
   "private": true,
   "license": "MIT",
+  "author": {
+    "name": "Adam Pagáč",
+    "url": "https://www.adampagac.com/"
+  },
+  "homepage": "https://www.adampagac.com/just-work/",
+  "bugs": {
+    "url": "https://github.com/adampagac/just-work/issues"
+  },
+  "keywords": [
+    "time tracking",
+    "timesheet",
+    "coding agent",
+    "claude code",
+    "gitlab",
+    "everhour",
+    "worklog"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/adampagac/just-work.git"
